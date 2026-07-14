@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-dotenv
+pydantic
+langchain-core
+langchain-groq
+langgraph
+psycopg[binary]          # PostgreSQL driver
+# pymysql                # uncomment for MySQL instead
