@@ -107,14 +107,17 @@ Assignment_Agent/
 
 ### 1. Backend
 
-```bash
+```powershell
 cd backend
 python -m venv venv
-venv\Scripts\activate          # Windows   (macOS/Linux: source venv/bin/activate)
+.\venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env         # then put your GROQ_API_KEY in .env
 uvicorn app.main:app --reload --port 8000
 ```
+
+> If PowerShell blocks the activate script ("running scripts is disabled"), run
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and retry.
 
 API docs: http://localhost:8000/docs
 

@@ -1,18 +1,24 @@
 import { createSlice } from '@reduxjs/toolkit'
 
-const emptyForm = {
-  id: null,
-  hcp_name: '',
-  interaction_type: 'Meeting',
-  date: new Date().toISOString().slice(0, 10),
-  time: new Date().toTimeString().slice(0, 5),
-  attendees: '',
-  topics: '',
-  materials_shared: [],
-  samples_distributed: [],
-  sentiment: 'Neutral',
-  outcomes: '',
-  follow_up_actions: '',
+const pad = (n) => String(n).padStart(2, '0')
+
+// Factory (not a constant): local date/time, computed fresh on every reset
+const makeEmptyForm = () => {
+  const now = new Date()
+  return {
+    id: null,
+    hcp_name: '',
+    interaction_type: 'Meeting',
+    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    attendees: '',
+    topics: '',
+    materials_shared: [],
+    samples_distributed: [],
+    sentiment: 'Neutral',
+    outcomes: '',
+    follow_up_actions: '',
+  }
 }
 
 const toList = (value) =>
@@ -25,7 +31,7 @@ const toList = (value) =>
 
 const formSlice = createSlice({
   name: 'form',
-  initialState: { ...emptyForm, saving: false, savedMessage: '' },
+  initialState: { ...makeEmptyForm(), saving: false, savedMessage: '' },
   reducers: {
     setField(state, action) {
       const { field, value } = action.payload
@@ -40,27 +46,25 @@ const formSlice = createSlice({
       const { field, index } = action.payload
       state[field].splice(index, 1)
     },
-    // Bulk-populate the form from AI-extracted data (chat -> form sync)
+    // Bulk-populate the form from AI-extracted data (chat -> form sync) or the
+    // Recent Interactions "Edit" button. Sources always send the full record,
+    // so replace every field — merging would leave stale values behind.
     populateForm(state, action) {
       const { form_data: data, interaction_id: id } = action.payload
       if (!data) return
       state.id = id ?? state.id
-      const map = {
-        hcp_name: 'hcp_name',
-        interaction_type: 'interaction_type',
-        date: 'date',
-        time: 'time',
-        attendees: 'attendees',
-        topics: 'topics',
-        sentiment: 'sentiment',
-        outcomes: 'outcomes',
-        follow_up_actions: 'follow_up_actions',
-      }
-      for (const [key, field] of Object.entries(map)) {
-        if (data[key]) state[field] = data[key]
-      }
-      if (data.materials_shared) state.materials_shared = toList(data.materials_shared)
-      if (data.samples_distributed) state.samples_distributed = toList(data.samples_distributed)
+      state.hcp_name = data.hcp_name || ''
+      state.interaction_type = data.interaction_type || 'Meeting'
+      state.date = data.date || ''
+      state.time = data.time || ''
+      state.attendees = data.attendees || ''
+      state.topics = data.topics || ''
+      state.sentiment = data.sentiment || 'Neutral'
+      state.outcomes = data.outcomes || ''
+      state.follow_up_actions = data.follow_up_actions || ''
+      state.materials_shared = toList(data.materials_shared)
+      state.samples_distributed = toList(data.samples_distributed)
+      state.savedMessage = ''
     },
     setSaving(state, action) {
       state.saving = action.payload
@@ -71,7 +75,7 @@ const formSlice = createSlice({
       state.saving = false
     },
     resetForm(state) {
-      Object.assign(state, { ...emptyForm, saving: false, savedMessage: '' })
+      Object.assign(state, { ...makeEmptyForm(), saving: false, savedMessage: '' })
     },
   },
 })

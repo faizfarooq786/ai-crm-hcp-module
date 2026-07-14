@@ -64,6 +64,12 @@ def log_interaction(summary: str) -> str:
     The tool extracts structured fields (HCP name, date, sentiment, materials...)
     and saves the interaction to the CRM database."""
     fields = _extract_entities(summary)
+    if not fields["hcp_name"].strip():
+        return json.dumps({
+            "status": "error",
+            "message": ("Could not identify the HCP in that summary. Ask the rep "
+                        "which doctor/HCP this interaction was with, then log again."),
+        })
     if not fields["date"]:
         fields["date"] = date_cls.today().isoformat()
     fields["raw_summary"] = summary
